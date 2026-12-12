@@ -11,13 +11,15 @@ export function CountryDetailPage() {
   const { countryCode = '' } = useParams();
   const { t } = useTranslation();
   const [selectedCity, setSelectedCity] = useState<string>('');
+  const [page, setPage] = useState(1);
+  const limit = 60;
   const upperCode = countryCode.toUpperCase();
 
   const stationsQuery = useQuery({
-    queryKey: ['country-stations', upperCode],
+    queryKey: ['country-stations', upperCode, page],
     queryFn: ({ signal }) =>
       radioService.searchStations(
-        { countryCode: upperCode, limit: 60, sort: 'votes' },
+        { countryCode: upperCode, page, limit, sort: 'votes' },
         signal,
       ),
     enabled: Boolean(upperCode),
@@ -62,7 +64,7 @@ export function CountryDetailPage() {
               {countryName}
             </h1>
             <p className="text-xs text-slate-400">
-              {t('pages.countries.stations', { count: filtered.length })}
+              {t('pages.countries.stations', { count: filtered.length })} · Page {page}
             </p>
           </div>
         </div>
@@ -112,11 +114,39 @@ export function CountryDetailPage() {
           {t('search.noResults')}
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
-          {filtered.map((station) => (
-            <StationCard key={station.id} station={station} />
-          ))}
-        </div>
+        <>
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
+            {filtered.map((station) => (
+              <StationCard key={station.id} station={station} />
+            ))}
+          </div>
+
+          <div className="flex items-center justify-center gap-3 pt-2">
+            <button
+              type="button"
+              disabled={page <= 1}
+              onClick={() => {
+                setSelectedCity('');
+                setPage((p) => Math.max(1, p - 1));
+              }}
+              className="rounded-xl border border-slate-800 bg-[#0b1326] px-4 py-2 text-xs font-medium text-slate-200 disabled:opacity-40"
+            >
+              Previous
+            </button>
+            <span className="text-xs text-slate-400">Page {page}</span>
+            <button
+              type="button"
+              disabled={stations.length < 40}
+              onClick={() => {
+                setSelectedCity('');
+                setPage((p) => p + 1);
+              }}
+              className="rounded-xl border border-slate-800 bg-[#0b1326] px-4 py-2 text-xs font-medium text-slate-200 disabled:opacity-40"
+            >
+              Next
+            </button>
+          </div>
+        </>
       )}
     </div>
   );
