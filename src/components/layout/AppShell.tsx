@@ -1,9 +1,9 @@
 import {
   Compass,
   Flag,
-  Globe2,
   Heart,
   History,
+  Home,
   Music2,
   Search,
   Settings,
@@ -54,7 +54,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   };
 
   const navItems = [
-    { to: '/', label: t('nav.globe'), icon: Globe2, end: true },
+    { to: '/', label: t('nav.home', 'Home'), icon: Home, end: true },
     { to: '/explore', label: t('nav.explore'), icon: Search },
     { to: '/countries', label: t('nav.countries'), icon: Flag },
     { to: '/genres', label: t('nav.genres'), icon: Music2 },

@@ -3,7 +3,6 @@ import {
   Activity,
   ArrowLeft,
   ExternalLink,
-  Globe2,
   Heart,
   Loader2,
   MapPin,
@@ -19,7 +18,6 @@ import { checkStationHealth } from '@/features/station-health/healthService';
 import { storageService } from '@/services/cache/indexedDb';
 import { radioService } from '@/services/radio/radioService';
 import { useFavoritesStore } from '@/stores/favoritesStore';
-import { useGlobeStore } from '@/stores/globeStore';
 import { usePlayerStore } from '@/stores/playerStore';
 import type { StationHealthRecord } from '@/types/radio';
 import { cn } from '@/utils/cn';
@@ -38,7 +36,6 @@ export function StationDetailPage() {
 
   const isFav = useFavoritesStore((s) => s.favoriteIds.has(decodedId));
   const toggleFavorite = useFavoritesStore((s) => s.toggleFavorite);
-  const selectStation = useGlobeStore((s) => s.selectStation);
 
   const [healthRecord, setHealthRecord] = useState<StationHealthRecord | null>(
     null,
@@ -199,20 +196,6 @@ export function StationDetailPage() {
             )}
             <span>{t('actions.checkHealth')}</span>
           </button>
-
-          {station.latitude !== undefined && station.longitude !== undefined && (
-            <button
-              type="button"
-              onClick={() => {
-                selectStation(station);
-                navigate('/');
-              }}
-              className="inline-flex items-center gap-2 rounded-xl border border-slate-700 bg-[#0b1326] px-4 py-2.5 text-sm font-medium text-slate-200 hover:border-cyan-500/40"
-            >
-              <Globe2 className="h-4 w-4 text-cyan-400" />
-              <span>Locate on Globe</span>
-            </button>
-          )}
         </div>
 
         {/* Metadata Grid */}

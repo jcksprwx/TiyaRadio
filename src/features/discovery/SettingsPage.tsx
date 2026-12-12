@@ -98,21 +98,6 @@ export function SettingsPage() {
           />
         </div>
 
-        {/* Auto Rotate */}
-        <label className="flex cursor-pointer items-center justify-between gap-4">
-          <span className="text-sm font-medium text-slate-200">
-            {t('pages.settings.autoRotate')}
-          </span>
-          <input
-            type="checkbox"
-            checked={settings.autoRotateGlobe}
-            onChange={(e) =>
-              void updateSettings({ autoRotateGlobe: e.target.checked })
-            }
-            className="h-4 w-4 accent-cyan-400"
-          />
-        </label>
-
         {/* Reduced Motion */}
         <label className="flex cursor-pointer items-center justify-between gap-4">
           <span className="text-sm font-medium text-slate-200">

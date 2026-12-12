@@ -1,38 +1,43 @@
 import { useQuery } from '@tanstack/react-query';
-import { Compass, MapPin, Search, Sparkles } from 'lucide-react';
-import { lazy, Suspense, useState, type FormEvent } from 'react';
+import {
+  Compass,
+  Flag,
+  History,
+  Music2,
+  Search,
+  Sparkles,
+} from 'lucide-react';
+import { useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router-dom';
 import { StationCard } from '@/components/station/StationCard';
 import { radioService } from '@/services/radio/radioService';
 import { useDiscoveryStore } from '@/stores/discoveryStore';
-import { useGlobeStore } from '@/stores/globeStore';
 import { usePlayerStore } from '@/stores/playerStore';
 import { countryCodeToFlag } from '@/utils/geo';
 
-const GlobeCanvas = lazy(() =>
-  import('@/components/globe/GlobeCanvas').then((m) => ({
-    default: m.GlobeCanvas,
-  })),
-);
+const QUICK_GENRES = [
+  { slug: 'pop', label: 'Pop' },
+  { slug: 'bollywood', label: 'Bollywood' },
+  { slug: 'news', label: 'News' },
+  { slug: 'rock', label: 'Rock' },
+  { slug: 'jazz', label: 'Jazz' },
+  { slug: 'classical', label: 'Classical' },
+  { slug: 'electronic', label: 'Electronic' },
+  { slug: 'chill', label: 'Chill & Lo-Fi' },
+  { slug: 'talk', label: 'Talk' },
+  { slug: 'folk', label: 'Folk' },
+];
 
 export function HomePage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [searchInput, setSearchInput] = useState('');
 
-  const nearbyStations = useGlobeStore((s) => s.nearbyStations);
-  const selectedLocationLabel = useGlobeStore((s) => s.selectedLocationLabel);
-  const selectStation = useGlobeStore((s) => s.selectStation);
+  const history = usePlayerStore((s) => s.history);
   const playStation = usePlayerStore((s) => s.playStation);
   const recentRandomIds = useDiscoveryStore((s) => s.recentRandomIds);
   const addRandomId = useDiscoveryStore((s) => s.addRandomId);
-
-  const globeQuery = useQuery({
-    queryKey: ['globe-stations'],
-    queryFn: ({ signal }) => radioService.getGlobeStations(350, signal),
-    staleTime: 1000 * 60 * 10,
-  });
 
   const popularQuery = useQuery({
     queryKey: ['popular-stations'],
@@ -60,135 +65,190 @@ export function HomePage() {
     const station = await radioService.getRandomStation(new Set(recentRandomIds));
     if (!station) return;
     addRandomId(station.id);
-    selectStation(station);
     void playStation(station);
   };
 
-  const displayedStations =
-    nearbyStations.length > 0 ? nearbyStations : (popularQuery.data ?? []);
+  const popularStations = popularQuery.data ?? [];
+  const recentStations = history.slice(0, 3);
 
   return (
-    <div className="mx-auto flex h-full max-w-[1600px] flex-col gap-4 p-4 lg:flex-row lg:p-6">
-      {/* Left/Center: Search + 3D Globe */}
-      <section className="flex flex-1 flex-col gap-4">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-          <form onSubmit={handleSearchSubmit} className="relative flex-1">
-            <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400" />
-            <input
-              type="search"
-              value={searchInput}
-              onChange={(e) => setSearchInput(e.target.value)}
-              placeholder={t('search.placeholder')}
-              aria-label={t('search.placeholder')}
-              className="w-full rounded-xl border border-slate-800 bg-[#0b1326] py-2.5 pr-4 pl-10 text-sm text-slate-100 placeholder-slate-500 focus:border-cyan-500/60 focus:outline-none"
-            />
-          </form>
+    <div className="mx-auto max-w-7xl space-y-8 p-4 md:p-6 lg:p-8">
+      {/* Hero Banner */}
+      <section className="glass-panel relative overflow-hidden rounded-3xl p-6 md:p-8">
+        <div className="pointer-events-none absolute -top-24 -right-24 h-64 w-64 rounded-full bg-cyan-500/10 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-24 -left-24 h-64 w-64 rounded-full bg-violet-500/10 blur-3xl" />
 
-          <button
-            type="button"
-            onClick={() => void handleSurpriseMe()}
-            className="hidden items-center justify-center gap-2 rounded-xl border border-violet-500/40 bg-violet-500/15 px-4 py-2.5 text-sm font-medium text-violet-200 transition hover:bg-violet-500/25 sm:inline-flex"
-          >
-            <Compass className="h-4 w-4" />
-            {t('actions.surpriseMe')}
-          </button>
+        <div className="relative flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
+          <div className="flex items-center gap-4">
+            <img
+              src="/logo.png"
+              alt="Tiya Radio"
+              className="hidden h-20 w-20 shrink-0 object-contain drop-shadow-[0_4px_16px_rgba(34,211,238,0.25)] sm:block"
+            />
+            <div>
+              <h1 className="font-display text-2xl font-bold tracking-tight text-white md:text-3xl">
+                {t('brand.name')}
+              </h1>
+              <p className="mt-1 text-sm text-cyan-300/90 md:text-base">
+                {t('brand.tagline')}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2.5">
+            <button
+              type="button"
+              onClick={() => void handleSurpriseMe()}
+              className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-cyan-400 to-violet-500 px-4 py-2.5 text-sm font-semibold text-slate-950 shadow-lg shadow-cyan-500/20 transition hover:opacity-95"
+            >
+              <Compass className="h-4 w-4" />
+              {t('actions.surpriseMe')}
+            </button>
+            <Link
+              to="/explore"
+              className="inline-flex items-center gap-2 rounded-xl border border-slate-700/80 bg-[#0b1326] px-4 py-2.5 text-sm font-medium text-slate-200 transition hover:border-cyan-500/50 hover:text-white"
+            >
+              <Search className="h-4 w-4 text-cyan-400" />
+              {t('nav.explore')}
+            </Link>
+          </div>
         </div>
 
-        <div className="relative h-[420px] w-full sm:h-[520px] lg:h-[calc(100vh-11rem)]">
-          <Suspense
-            fallback={
-              <div className="flex h-full w-full items-center justify-center rounded-2xl border border-slate-800 bg-[#0b1326] text-sm text-slate-400">
-                {t('globe.loading')}
-              </div>
-            }
+        {/* Search Bar */}
+        <form onSubmit={handleSearchSubmit} className="relative mt-6">
+          <Search className="pointer-events-none absolute top-1/2 left-4 h-4 w-4 -translate-y-1/2 text-slate-400" />
+          <input
+            type="search"
+            value={searchInput}
+            onChange={(e) => setSearchInput(e.target.value)}
+            placeholder={t('search.placeholder')}
+            aria-label={t('search.placeholder')}
+            className="w-full rounded-2xl border border-slate-700/80 bg-[#060b19]/90 py-3.5 pr-28 pl-11 text-sm text-white placeholder-slate-400 focus:border-cyan-500/60 focus:outline-none"
+          />
+          <button
+            type="submit"
+            className="absolute top-1/2 right-2 -translate-y-1/2 rounded-xl bg-cyan-500/15 px-4 py-1.5 text-xs font-semibold text-cyan-300 transition hover:bg-cyan-500/25"
           >
-            <GlobeCanvas
-              stations={globeQuery.data ?? []}
-              isLoading={globeQuery.isLoading}
-              onSurpriseMe={() => void handleSurpriseMe()}
-            />
-          </Suspense>
+            {t('nav.explore')}
+          </button>
+        </form>
+
+        {/* Quick Mood / Genre Pills */}
+        <div className="mt-5 flex flex-wrap items-center gap-2">
+          <span className="inline-flex items-center gap-1 text-xs font-medium text-slate-400">
+            <Music2 className="h-3.5 w-3.5 text-cyan-400" />
+            {t('nav.genres')}:
+          </span>
+          {QUICK_GENRES.map((g) => (
+            <Link
+              key={g.slug}
+              to={`/genre/${encodeURIComponent(g.slug)}`}
+              className="rounded-xl border border-slate-800 bg-[#0b1326]/90 px-3 py-1 text-xs font-medium text-slate-200 transition hover:border-cyan-500/40 hover:text-cyan-300"
+            >
+              {g.label}
+            </Link>
+          ))}
         </div>
       </section>
 
-      {/* Right Discovery Panel */}
-      <aside className="flex w-full shrink-0 flex-col gap-5 lg:w-96">
-        <div className="glass-panel rounded-2xl p-4">
-          <div className="flex items-center justify-between gap-2">
-            <h2 className="font-display flex items-center gap-2 text-base font-semibold text-white">
-              {nearbyStations.length > 0 ? (
-                <>
-                  <MapPin className="h-4 w-4 text-cyan-400" />
-                  <span className="truncate">
-                    {selectedLocationLabel || t('globe.nearbyTitle')}
-                  </span>
-                </>
-              ) : (
-                <>
-                  <Sparkles className="h-4 w-4 text-cyan-400" />
-                  <span>{t('pages.home.featured')}</span>
-                </>
-              )}
-            </h2>
-            {nearbyStations.length > 0 && (
-              <span className="rounded-full bg-cyan-500/15 px-2 py-0.5 text-xs font-medium text-cyan-300">
-                {nearbyStations.length}
-              </span>
-            )}
-          </div>
-
-          <p className="mt-1 text-xs text-slate-400">
-            {t('globe.clickPrompt')}
-          </p>
-
-          <div className="mt-4 max-h-[360px] space-y-2.5 overflow-y-auto pr-1">
-            {popularQuery.isLoading && displayedStations.length === 0 ? (
-              Array.from({ length: 5 }).map((_, i) => (
-                <div
-                  key={i}
-                  className="h-16 animate-pulse rounded-2xl bg-slate-800/50"
-                />
-              ))
-            ) : displayedStations.length === 0 ? (
-              <p className="py-6 text-center text-xs text-slate-400">
-                {t('search.noResults')}
-              </p>
-            ) : (
-              displayedStations.map((station) => (
-                <StationCard key={station.id} station={station} compact />
-              ))
-            )}
-          </div>
-        </div>
-
-        {/* Popular Countries Quick Chips */}
-        <div className="glass-panel rounded-2xl p-4">
+      {/* Recently Played (if any) */}
+      {recentStations.length > 0 && (
+        <section className="space-y-3">
           <div className="flex items-center justify-between">
-            <h2 className="font-display text-sm font-semibold text-white">
-              {t('pages.home.popularCountries')}
+            <h2 className="font-display flex items-center gap-2 text-lg font-semibold text-white">
+              <History className="h-4 w-4 text-violet-400" />
+              <span>{t('nav.recentlyPlayed')}</span>
             </h2>
             <Link
-              to="/countries"
+              to="/recently-played"
               className="text-xs font-medium text-cyan-400 hover:text-cyan-300"
             >
-              {t('nav.countries')} →
+              View all →
             </Link>
           </div>
 
-          <div className="mt-3 flex flex-wrap gap-2">
-            {(countriesQuery.data ?? []).slice(0, 10).map((c) => (
-              <Link
-                key={c.code}
-                to={`/country/${encodeURIComponent(c.code)}`}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-800 bg-[#0b1326] px-2.5 py-1.5 text-xs text-slate-200 transition hover:border-cyan-500/40 hover:text-white"
-              >
-                <span aria-hidden="true">{countryCodeToFlag(c.code)}</span>
-                <span>{c.name}</span>
-              </Link>
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+            {recentStations.map((entry) => (
+              <StationCard key={entry.stationId} station={entry.station} />
             ))}
           </div>
+        </section>
+      )}
+
+      {/* Popular Worldwide */}
+      <section className="space-y-4">
+        <div className="flex items-center justify-between">
+          <h2 className="font-display flex items-center gap-2 text-lg font-semibold text-white">
+            <Sparkles className="h-4 w-4 text-cyan-400" />
+            <span>{t('pages.home.featured')}</span>
+          </h2>
+          <Link
+            to="/explore"
+            className="text-xs font-medium text-cyan-400 hover:text-cyan-300"
+          >
+            {t('nav.explore')} →
+          </Link>
         </div>
-      </aside>
+
+        {popularQuery.isLoading ? (
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
+            {Array.from({ length: 6 }).map((_, i) => (
+              <div
+                key={i}
+                className="h-24 animate-pulse rounded-2xl bg-slate-800/40"
+              />
+            ))}
+          </div>
+        ) : popularStations.length === 0 ? (
+          <div className="glass-panel rounded-2xl p-8 text-center text-sm text-slate-400">
+            {t('search.noResults')}
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
+            {popularStations.map((station) => (
+              <StationCard key={station.id} station={station} />
+            ))}
+          </div>
+        )}
+      </section>
+
+      {/* Popular Countries */}
+      <section className="space-y-4">
+        <div className="flex items-center justify-between">
+          <h2 className="font-display flex items-center gap-2 text-lg font-semibold text-white">
+            <Flag className="h-4 w-4 text-cyan-400" />
+            <span>{t('pages.home.popularCountries')}</span>
+          </h2>
+          <Link
+            to="/countries"
+            className="text-xs font-medium text-cyan-400 hover:text-cyan-300"
+          >
+            {t('nav.countries')} →
+          </Link>
+        </div>
+
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
+          {(countriesQuery.data ?? []).slice(0, 12).map((c) => (
+            <Link
+              key={c.code}
+              to={`/country/${encodeURIComponent(c.code)}`}
+              className="glass-card flex items-center gap-2.5 rounded-2xl p-3.5 transition hover:border-cyan-500/40 hover:bg-[#132040]"
+            >
+              <span className="text-xl" aria-hidden="true">
+                {countryCodeToFlag(c.code)}
+              </span>
+              <div className="min-w-0">
+                <div className="truncate text-xs font-semibold text-white">
+                  {c.name}
+                </div>
+                <div className="text-[11px] text-slate-400">
+                  {c.stationCount.toLocaleString()}
+                </div>
+              </div>
+            </Link>
+          ))}
+        </div>
+      </section>
     </div>
   );
 }
