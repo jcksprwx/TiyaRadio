@@ -46,7 +46,7 @@ export function AnimatedStationCounter({
   }, [totalStations]);
 
   return (
-    <div className="inline-flex items-center gap-3 rounded-2xl border border-cyan-500/25 bg-[#060b19]/75 px-3.5 py-2 shadow-inner backdrop-blur-md">
+    <div className="glass-card inline-flex items-center gap-3 rounded-2xl border border-cyan-500/25 px-3.5 py-2 shadow-sm">
       {/* Little Animated Globe */}
       <div className="relative flex h-9 w-9 shrink-0 items-center justify-center">
         <span

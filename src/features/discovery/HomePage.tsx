@@ -111,7 +111,7 @@ export function HomePage() {
             <button
               type="button"
               onClick={() => void handleSurpriseMe()}
-              className="tiya-accent-gradient inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-slate-950 shadow-lg transition hover:opacity-95"
+              className="tiya-accent-gradient inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-white shadow-lg transition hover:opacity-95"
             >
               <Compass className="h-4 w-4" />
               {t('actions.surpriseMe')}
