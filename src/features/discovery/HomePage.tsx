@@ -7,10 +7,11 @@ import {
   Search,
   Sparkles,
 } from 'lucide-react';
-import { useState, type FormEvent } from 'react';
+import { useMemo, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router-dom';
 import { StationCard } from '@/components/station/StationCard';
+import { AnimatedStationCounter } from '@/components/ui/AnimatedStationCounter';
 import { CountryFlag } from '@/components/ui/CountryFlag';
 import { radioService } from '@/services/radio/radioService';
 import { useDiscoveryStore } from '@/stores/discoveryStore';
@@ -71,6 +72,12 @@ export function HomePage() {
   const popularStations = popularQuery.data ?? [];
   const recentStations = history.slice(0, 3);
 
+  const totalStations = useMemo(() => {
+    const list = countriesQuery.data ?? [];
+    return list.reduce((sum, c) => sum + (c.stationCount || 0), 0);
+  }, [countriesQuery.data]);
+  const totalCountries = countriesQuery.data?.length ?? 0;
+
   return (
     <div className="mx-auto max-w-7xl space-y-8 p-4 md:p-6 lg:p-8">
       {/* Hero Banner */}
@@ -95,7 +102,12 @@ export function HomePage() {
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-3">
+            <AnimatedStationCounter
+              totalStations={totalStations}
+              totalCountries={totalCountries}
+              isLoading={countriesQuery.isLoading}
+            />
             <button
               type="button"
               onClick={() => void handleSurpriseMe()}
