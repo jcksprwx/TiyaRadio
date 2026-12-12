@@ -18,6 +18,7 @@ import { Link } from 'react-router-dom';
 import { StationAvatar } from '@/components/station/StationAvatar';
 import { useFavoritesStore } from '@/stores/favoritesStore';
 import { usePlayerStore } from '@/stores/playerStore';
+import { radioService } from '@/services/radio/radioService';
 import { cn } from '@/utils/cn';
 import { countryCodeToFlag } from '@/utils/geo';
 import { AudioVisualizer } from './AudioVisualizer';
@@ -33,8 +34,17 @@ export function PersistentPlayer() {
   const isExpanded = usePlayerStore((s) => s.isExpanded);
 
   const togglePlayPause = usePlayerStore((s) => s.togglePlayPause);
+  const playStation = usePlayerStore((s) => s.playStation);
   const stop = usePlayerStore((s) => s.stop);
   const retry = usePlayerStore((s) => s.retry);
+
+  const handlePlayAlternative = async () => {
+    if (!station) return;
+    const alt = await radioService.getAlternativeHttpsStation(station);
+    if (alt) {
+      void playStation(alt);
+    }
+  };
   const setVolume = usePlayerStore((s) => s.setVolume);
   const toggleMute = usePlayerStore((s) => s.toggleMute);
   const setExpanded = usePlayerStore((s) => s.setExpanded);
@@ -219,14 +229,25 @@ export function PersistentPlayer() {
                 <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-rose-400" />
                 <span className="truncate">{displayError}</span>
               </div>
-              <button
-                type="button"
-                onClick={() => void retry()}
-                className="inline-flex shrink-0 items-center gap-1 rounded-md bg-rose-500/20 px-2 py-1 font-medium text-rose-100 hover:bg-rose-500/30"
-              >
-                <RefreshCw className="h-3 w-3" />
-                {t('actions.retry')}
-              </button>
+              <div className="flex shrink-0 items-center gap-2">
+                {errorCategory === 'mixed-content' && (
+                  <button
+                    type="button"
+                    onClick={() => void handlePlayAlternative()}
+                    className="inline-flex shrink-0 items-center gap-1 rounded-md bg-cyan-500/20 px-2.5 py-1 font-medium text-cyan-200 hover:bg-cyan-500/30"
+                  >
+                    Try Alternative
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => void retry()}
+                  className="inline-flex shrink-0 items-center gap-1 rounded-md bg-rose-500/20 px-2 py-1 font-medium text-rose-100 hover:bg-rose-500/30"
+                >
+                  <RefreshCw className="h-3 w-3" />
+                  {t('actions.retry')}
+                </button>
+              </div>
             </div>
           )}
 

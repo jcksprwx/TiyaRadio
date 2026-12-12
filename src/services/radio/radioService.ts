@@ -139,8 +139,12 @@ export const radioService = {
       signal,
     );
     if (apiRes) {
-      void storageService.cacheStations(apiRes.data);
-      return apiRes.data;
+      const httpsOnly =
+        typeof window !== 'undefined' && window.location.protocol === 'https:'
+          ? apiRes.data.filter((s) => s.streamUrl?.startsWith('https://'))
+          : apiRes.data;
+      void storageService.cacheStations(httpsOnly);
+      return httpsOnly;
     }
 
     // Direct Radio Browser fallback: fetch top voted stations with coordinates
@@ -148,8 +152,13 @@ export const radioService = {
       Math.min(limit, 100),
       signal,
     );
+    const isHttps =
+      typeof window !== 'undefined' && window.location.protocol === 'https:';
     const geoOnly = popular.filter(
-      (s) => s.latitude !== undefined && s.longitude !== undefined,
+      (s) =>
+        s.latitude !== undefined &&
+        s.longitude !== undefined &&
+        (!isHttps || s.streamUrl?.startsWith('https://')),
     );
     void storageService.cacheStations(geoOnly);
     return geoOnly;
@@ -258,10 +267,13 @@ export const radioService = {
 
     // Fallback: pick from top 100 stations with valid coords and ok status
     const pool = await radioBrowser.getPopularStations(100, signal);
+    const isHttps =
+      typeof window !== 'undefined' && window.location.protocol === 'https:';
     const candidates = pool.filter(
       (s) =>
         !excludeIds.has(s.id) &&
         s.streamUrl &&
+        (!isHttps || s.streamUrl.startsWith('https://')) &&
         s.lastCheckOk !== false,
     );
     const list = candidates.length > 0 ? candidates : pool;
@@ -269,6 +281,27 @@ export const radioService = {
     const chosen = list[Math.floor(Math.random() * list.length)];
     void storageService.cacheStations([chosen]);
     return chosen;
+  },
+
+  async getAlternativeHttpsStation(
+    failedStation: RadioStation,
+  ): Promise<RadioStation | null> {
+    if (failedStation.countryCode) {
+      const res = await this.searchStations({
+        countryCode: failedStation.countryCode,
+        limit: 30,
+        sort: 'votes',
+      }).catch(() => null);
+      const match = res?.stations.find(
+        (s) =>
+          s.id !== failedStation.id &&
+          s.streamUrl?.startsWith('https://') &&
+          s.lastCheckOk !== false,
+      );
+      if (match) return match;
+    }
+
+    return this.getRandomStation(new Set([failedStation.id]));
   },
 
   async reportClick(station: RadioStation): Promise<void> {

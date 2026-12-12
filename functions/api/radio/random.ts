@@ -14,7 +14,8 @@ export const onRequestGet: PagesFunction<Env> = async ({ env }) => {
       env,
     );
     const stations = normalizeStations(raw).filter(
-      (s) => s.streamUrl && s.lastCheckOk !== false,
+      (s) =>
+        s.streamUrl?.startsWith('https://') && s.lastCheckOk !== false,
     );
 
     if (!stations.length) {

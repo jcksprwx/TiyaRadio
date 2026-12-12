@@ -37,15 +37,21 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
         );
       }
 
+      const fetchLimit = geoOnly ? Math.min(limit * 2, 500) : limit;
       const raw = await fetchRadioBrowser<RawRadioBrowserStation[]>(
-        `/json/stations/search?order=votes&reverse=true&hidebroken=true&limit=${limit}${geoOnly ? '&has_geo_info=true' : ''}`,
+        `/json/stations/search?order=votes&reverse=true&hidebroken=true&limit=${fetchLimit}${geoOnly ? '&has_geo_info=true' : ''}`,
         env,
       );
       let stations = normalizeStations(raw);
       if (geoOnly) {
-        stations = stations.filter(
-          (s) => s.latitude !== undefined && s.longitude !== undefined,
-        );
+        stations = stations
+          .filter(
+            (s) =>
+              s.latitude !== undefined &&
+              s.longitude !== undefined &&
+              s.streamUrl?.startsWith('https://'),
+          )
+          .slice(0, limit);
       }
 
       return jsonOk(
