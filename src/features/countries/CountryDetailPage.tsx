@@ -16,10 +16,17 @@ export function CountryDetailPage() {
   const upperCode = countryCode.toUpperCase();
 
   const stationsQuery = useQuery({
-    queryKey: ['country-stations', upperCode, page],
+    queryKey: ['country-stations', upperCode, page, selectedCity],
     queryFn: ({ signal }) =>
       radioService.searchStations(
-        { countryCode: upperCode, page, limit, sort: 'votes' },
+        {
+          countryCode: upperCode,
+          city: selectedCity || undefined,
+          query: selectedCity === 'Assam' ? 'Assam' : undefined,
+          page: selectedCity ? 1 : page,
+          limit,
+          sort: 'votes',
+        },
         signal,
       ),
     enabled: Boolean(upperCode),
@@ -34,16 +41,22 @@ export function CountryDetailPage() {
 
   const cities = useMemo(() => {
     const set = new Set<string>();
+    if (upperCode === 'IN') {
+      set.add('Assam');
+    }
     for (const s of stations) {
       if (s.region) set.add(s.region);
       if (s.city && s.city !== s.region) set.add(s.city);
     }
     return Array.from(set).slice(0, 24);
-  }, [stations]);
+  }, [stations, upperCode]);
 
   const filtered = selectedCity
     ? stations.filter(
-        (s) => s.city === selectedCity || s.region === selectedCity,
+        (s) =>
+          s.city?.toLowerCase() === selectedCity.toLowerCase() ||
+          s.region?.toLowerCase() === selectedCity.toLowerCase() ||
+          s.genres?.some((g) => g.toLowerCase() === selectedCity.toLowerCase()),
       )
     : stations;
 

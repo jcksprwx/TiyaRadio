@@ -128,7 +128,7 @@ export class AkashvaniProvider implements IRadioProvider {
 
     // 1. Try Cloudflare Pages Function endpoint
     try {
-      const res = await fetch('/api/radio/akashvani', {
+      const res = await fetch('/api/radio/akashvani?v=2', {
         headers: { Accept: 'application/json' },
         signal,
       });
@@ -179,12 +179,22 @@ export class AkashvaniProvider implements IRadioProvider {
     }
 
     let filtered = all;
+    const cityFilter = params.city?.trim().toLowerCase();
+    if (cityFilter) {
+      filtered = filtered.filter(
+        (s) =>
+          s.region?.toLowerCase() === cityFilter ||
+          s.city?.toLowerCase() === cityFilter,
+      );
+    }
     if (q) {
       const normalizedQ = q.replace(/\bair\b/g, 'akashvani').trim();
-      filtered = all.filter(
+      filtered = filtered.filter(
         (s) =>
           s.name.toLowerCase().includes(q) ||
           s.name.toLowerCase().includes(normalizedQ) ||
+          s.region?.toLowerCase().includes(q) ||
+          s.city?.toLowerCase().includes(q) ||
           s.genres?.some((g) => g.includes(q)),
       );
     }
