@@ -35,10 +35,10 @@ export function CountryDetailPage() {
   const cities = useMemo(() => {
     const set = new Set<string>();
     for (const s of stations) {
-      if (s.city) set.add(s.city);
-      else if (s.region) set.add(s.region);
+      if (s.region) set.add(s.region);
+      if (s.city && s.city !== s.region) set.add(s.city);
     }
-    return Array.from(set).slice(0, 15);
+    return Array.from(set).slice(0, 24);
   }, [stations]);
 
   const filtered = selectedCity

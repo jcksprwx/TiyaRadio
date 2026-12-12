@@ -14,6 +14,45 @@ import type { IRadioProvider, ProviderSearchResult } from './types';
 
 const AKASHVANI_PAGE_URL = 'https://akashvani.gov.in/radio/live.php';
 
+const ASSAM_CITIES = [
+  'Guwahati',
+  'Dibrugarh',
+  'Silchar',
+  'Kokrajhar',
+  'Jorhat',
+  'Haflong',
+  'Diphu',
+  'Tezpur',
+  'Nagaon',
+  'Dhubri',
+  'Goalpara',
+  'Tinsukia',
+  'Barpeta',
+  'Karimganj',
+  'Lakhimpur',
+];
+
+function detectRegionAndCity(name: string): {
+  region: string;
+  city?: string;
+  extraGenres: string[];
+} {
+  const lower = name.toLowerCase();
+  for (const city of ASSAM_CITIES) {
+    if (lower.includes(city.toLowerCase())) {
+      return {
+        region: 'Assam',
+        city,
+        extraGenres: ['assam', 'assamese'],
+      };
+    }
+  }
+  if (lower.includes('assam')) {
+    return { region: 'Assam', extraGenres: ['assam', 'assamese'] };
+  }
+  return { region: 'Akashvani Network', extraGenres: [] };
+}
+
 /**
  * Parses official Akashvani channel definitions from akashvani.gov.in/radio/live.php.
  * Skips commented-out `//live_url` lines and normalizes each active channel.
@@ -47,6 +86,7 @@ export function parseAkashvaniHtml(html: string): RadioStation[] {
 
     const favicon = imageMatch ? sanitizeArtworkUrl(imageMatch[1]) : undefined;
     const isHls = streamUrl.toLowerCase().includes('.m3u8');
+    const { region, city, extraGenres } = detectRegionAndCity(name);
 
     stations.push({
       id,
@@ -55,9 +95,10 @@ export function parseAkashvaniHtml(html: string): RadioStation[] {
       name,
       country: 'India',
       countryCode: 'IN',
-      region: 'Akashvani Network',
-      language: ['hindi', 'regional'],
-      genres: ['akashvani', 'public radio', 'india'],
+      city,
+      region,
+      language: extraGenres.length > 0 ? ['assamese', 'hindi'] : ['hindi', 'regional'],
+      genres: ['akashvani', 'public radio', 'india', ...extraGenres],
       favicon,
       website: AKASHVANI_PAGE_URL,
       homepage: AKASHVANI_PAGE_URL,
