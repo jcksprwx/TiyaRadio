@@ -6,8 +6,8 @@ import type {
   RadioStation,
   StationSearchParams,
 } from '@/types/radio';
-import { isValidCoordinate } from '@/utils/geo';
-import { sanitizeExternalUrl, sanitizeText } from '@/utils/sanitize';
+import { isValidCoordinate } from '../../utils/geo';
+import { sanitizeExternalUrl, sanitizeText } from '../../utils/sanitize';
 import type { IRadioProvider, ProviderSearchResult } from './types';
 
 interface RadioGardenPlacesResponse {
@@ -22,17 +22,20 @@ interface RadioGardenPlacesResponse {
   };
 }
 
-interface RadioGardenSearchResponse {
+export interface RadioGardenSearchResponse {
   hits?: {
     hits?: Array<{
       _source?: {
-        type: string;
-        title: string;
+        type?: string;
+        code?: string;
+        title?: string;
         subtitle?: string;
         url?: string;
         page?: {
           url?: string;
+          type?: string;
           title?: string;
+          subtitle?: string;
           country?: { title?: string };
           place?: { title?: string };
         };
@@ -53,6 +56,55 @@ interface RadioGardenChannelResponse {
 }
 
 const RADIO_GARDEN_BASE = 'https://radio.garden';
+
+export function parseRadioGardenSearch(
+  json: RadioGardenSearchResponse | null | undefined,
+  limit = 20,
+): RadioStation[] {
+  const hits = json?.hits?.hits;
+  if (!Array.isArray(hits)) return [];
+
+  const stations: RadioStation[] = [];
+  for (const hit of hits) {
+    const src = hit._source;
+    const itemType = src?.type || src?.page?.type;
+    if (!src || itemType !== 'channel') continue;
+
+    const rawUrl = src.page?.url || src.url;
+    const urlParts = rawUrl?.split('/').filter(Boolean) ?? [];
+    const channelId = urlParts[urlParts.length - 1];
+    if (!channelId) continue;
+
+    const title = sanitizeText(src.page?.title || src.title, 160);
+    if (!title) continue;
+
+    const subtitle = src.page?.subtitle || src.subtitle || '';
+    const subtitleParts = subtitle.split(',').map((s) => s.trim());
+    const city =
+      sanitizeText(src.page?.place?.title || subtitleParts[0], 100) ||
+      undefined;
+    const country =
+      sanitizeText(src.page?.country?.title || subtitleParts[1], 100) ||
+      'Unknown';
+    const countryCode = sanitizeText(src.code, 4).toUpperCase() || undefined;
+
+    stations.push({
+      id: `rg:${channelId}`,
+      provider: 'radio-garden',
+      providerStationId: sanitizeText(channelId, 64),
+      name: title,
+      country,
+      countryCode,
+      city,
+      streamUrl: `${RADIO_GARDEN_BASE}/api/ara/content/listen/${encodeURIComponent(channelId)}/channel.mp3`,
+      codec: 'MP3',
+    });
+
+    if (stations.length >= limit) break;
+  }
+
+  return stations;
+}
 
 /**
  * Optional, isolated secondary provider for Radio Garden.
@@ -135,39 +187,10 @@ export class RadioGardenProvider implements IRadioProvider {
       `/api/search?q=${encodeURIComponent(q)}`,
       signal,
     );
-    const hits = json?.hits?.hits;
-    if (!Array.isArray(hits)) {
-      return { stations: [], total: 0, provider: this.id };
-    }
-
-    const stations: RadioStation[] = [];
-    for (const hit of hits) {
-      const src = hit._source;
-      if (!src || src.type !== 'channel') continue;
-
-      const urlParts = src.url?.split('/') ?? [];
-      const channelId = urlParts[urlParts.length - 1];
-      if (!channelId) continue;
-
-      const subtitleParts = (src.subtitle || '').split(',').map((s) => s.trim());
-      const city = sanitizeText(src.page?.place?.title || subtitleParts[0], 100) || undefined;
-      const country =
-        sanitizeText(src.page?.country?.title || subtitleParts[1], 100) || 'Unknown';
-
-      stations.push({
-        id: `rg:${channelId}`,
-        provider: 'radio-garden',
-        providerStationId: sanitizeText(channelId, 64),
-        name: sanitizeText(src.title, 160) || 'Untitled Station',
-        country,
-        city,
-        streamUrl: `${RADIO_GARDEN_BASE}/api/ara/content/listen/${encodeURIComponent(channelId)}/channel.mp3`,
-        codec: 'MP3',
-      });
-    }
+    const stations = parseRadioGardenSearch(json, params.limit ?? 20);
 
     return {
-      stations: stations.slice(0, params.limit ?? 20),
+      stations,
       total: stations.length,
       provider: this.id,
     };

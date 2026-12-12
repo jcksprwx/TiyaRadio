@@ -114,8 +114,8 @@ export const radioService = {
       ...primary.stations,
     ]);
 
-    // Optionally enrich text searches with Radio Garden if enabled & needed
-    if (params.query && combined.length < 10) {
+    // Enrich text searches with Radio Garden if enabled
+    if (params.query) {
       const secondary = await radioGarden
         .searchStations(params, signal)
         .catch(() => ({ stations: [], total: 0, provider: 'radio-garden' as const }));

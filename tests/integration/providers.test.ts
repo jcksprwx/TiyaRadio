@@ -1,6 +1,9 @@
 import { describe, expect, it, vi, beforeEach } from 'vitest';
 import { RadioBrowserProvider } from '@/services/providers/RadioBrowserProvider';
-import { RadioGardenProvider } from '@/services/providers/RadioGardenProvider';
+import {
+  parseRadioGardenSearch,
+  RadioGardenProvider,
+} from '@/services/providers/RadioGardenProvider';
 import { RAW_RB_STATIONS } from '../fixtures/stations';
 
 describe('Provider integrations (mocked)', () => {
@@ -32,5 +35,33 @@ describe('Provider integrations (mocked)', () => {
 
     expect(res.stations).toEqual([]);
     expect(res.total).toBe(0);
+  });
+
+  it('parseRadioGardenSearch parses Radio Garden page-wrapped channel hits', () => {
+    const stations = parseRadioGardenSearch({
+      hits: {
+        hits: [
+          {
+            _source: {
+              type: 'channel',
+              code: 'IN',
+              page: {
+                url: '/listen/radio-gup-shup-94-3-fm/61Hvvmu0',
+                type: 'channel',
+                title: 'Radio Gup-Shup 94.3 FM',
+                place: { title: 'Guwahati' },
+                country: { title: 'India' },
+              },
+            },
+          },
+        ],
+      },
+    });
+
+    expect(stations).toHaveLength(1);
+    expect(stations[0].id).toBe('rg:61Hvvmu0');
+    expect(stations[0].name).toBe('Radio Gup-Shup 94.3 FM');
+    expect(stations[0].city).toBe('Guwahati');
+    expect(stations[0].countryCode).toBe('IN');
   });
 });

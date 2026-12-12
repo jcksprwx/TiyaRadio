@@ -19,6 +19,54 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
 
     try {
       if (id) {
+        if (id.startsWith('rg:')) {
+          const channelId = id.slice(3);
+          if (!/^[a-zA-Z0-9_-]+$/.test(channelId)) {
+            return jsonError(400, 'INVALID_ID', 'Invalid station identifier.');
+          }
+          const controller = new AbortController();
+          const timer = setTimeout(() => controller.abort(), 4000);
+          const rgRes = await fetch(
+            `https://radio.garden/api/ara/content/channel/${encodeURIComponent(channelId)}`,
+            {
+              headers: { Accept: 'application/json' },
+              signal: controller.signal,
+            },
+          );
+          clearTimeout(timer);
+          if (!rgRes.ok) {
+            return jsonError(404, 'NOT_FOUND', 'Station not found.');
+          }
+          const rgJson = (await rgRes.json()) as {
+            data?: {
+              id: string;
+              title: string;
+              website?: string;
+              country?: { title?: string };
+              place?: { title?: string };
+            };
+          };
+          const d = rgJson.data;
+          if (!d?.id) {
+            return jsonError(404, 'NOT_FOUND', 'Station not found.');
+          }
+          return jsonOk(
+            {
+              id: `rg:${d.id}`,
+              provider: 'radio-garden',
+              providerStationId: d.id,
+              name: d.title,
+              country: d.country?.title || 'Unknown',
+              city: d.place?.title || undefined,
+              website: d.website,
+              streamUrl: `https://radio.garden/api/ara/content/listen/${encodeURIComponent(d.id)}/channel.mp3`,
+              codec: 'MP3',
+            },
+            { page: 1, limit: 1, total: 1, provider: 'radio-garden' },
+            300,
+          );
+        }
+
         const uuid = id.startsWith('rb:') ? id.slice(3) : id;
         if (!/^[a-zA-Z0-9-]+$/.test(uuid)) {
           return jsonError(400, 'INVALID_ID', 'Invalid station identifier.');

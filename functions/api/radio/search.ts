@@ -1,6 +1,11 @@
 import type { Env } from '../../_middleware';
 import type { RawRadioBrowserStation } from '../../../src/services/providers/RadioBrowserProvider';
 import {
+  parseRadioGardenSearch,
+  type RadioGardenSearchResponse,
+} from '../../../src/services/providers/RadioGardenProvider';
+import type { RadioStation } from '../../../src/types/radio';
+import {
   fetchRadioBrowser,
   jsonError,
   jsonOk,
@@ -9,6 +14,33 @@ import {
   sanitizeParam,
   withEdgeCache,
 } from '../_shared';
+
+async function searchRadioGardenServer(
+  query: string,
+  limit = 12,
+): Promise<RadioStation[]> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 3500);
+  try {
+    const res = await fetch(
+      `https://radio.garden/api/search?q=${encodeURIComponent(query)}`,
+      {
+        headers: {
+          Accept: 'application/json',
+          'User-Agent': 'TiyaRadio/1.0 (+https://tiya-radio.pages.dev)',
+        },
+        signal: controller.signal,
+      },
+    );
+    clearTimeout(timer);
+    if (!res.ok) return [];
+    const json = (await res.json()) as RadioGardenSearchResponse;
+    return parseRadioGardenSearch(json, limit);
+  } catch {
+    clearTimeout(timer);
+    return [];
+  }
+}
 
 export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
   return withEdgeCache(request, 180, async () => {
@@ -72,13 +104,31 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
     }
 
     try {
-      const raw = await fetchRadioBrowser<RawRadioBrowserStation[]>(
-        `/json/stations/search?${rbParams.toString()}`,
-        env,
-      );
-      let stations = normalizeStations(raw);
+      const rgPromise =
+        q && env.ENABLE_RADIO_GARDEN !== 'false' && page === 1
+          ? searchRadioGardenServer(q, 12)
+          : Promise.resolve<RadioStation[]>([]);
+
+      const [raw, rgStations] = await Promise.all([
+        fetchRadioBrowser<RawRadioBrowserStation[]>(
+          `/json/stations/search?${rbParams.toString()}`,
+          env,
+        ),
+        rgPromise,
+      ]);
+
+      let stations = [...normalizeStations(raw), ...rgStations];
+      if (countryCode) {
+        stations = stations.filter(
+          (s) => !s.countryCode || s.countryCode === countryCode,
+        );
+      }
       if (hasLogo) stations = stations.filter((s) => Boolean(s.favicon));
-      if (onlineOnly) stations = stations.filter((s) => s.lastCheckOk);
+      if (onlineOnly) {
+        stations = stations.filter(
+          (s) => s.provider === 'radio-garden' || s.lastCheckOk,
+        );
+      }
 
       return jsonOk(
         stations,
@@ -86,7 +136,7 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
           page,
           limit,
           total:
-            stations.length === limit
+            stations.length >= limit
               ? offset + limit + 1
               : offset + stations.length,
           provider: 'radio-browser',
