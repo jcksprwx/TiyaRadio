@@ -1,6 +1,10 @@
 import { ShieldCheck, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import {
+  AnimatedModeToggle,
+  COLOR_THEMES,
+} from '@/components/ui/ThemeSwitcher';
 import { SUPPORTED_LANGUAGES } from '@/i18n';
 import { useFavoritesStore } from '@/stores/favoritesStore';
 import { usePlayerStore } from '@/stores/playerStore';
@@ -49,6 +53,49 @@ export function SettingsPage() {
       )}
 
       <div className="glass-panel space-y-6 rounded-2xl p-6">
+        {/* Dark / Light Mode */}
+        <div className="flex items-center justify-between gap-4">
+          <div>
+            <span className="block text-sm font-medium text-slate-200">
+              Appearance Mode
+            </span>
+            <span className="text-xs text-slate-400">
+              Switch between Dark and Light mode
+            </span>
+          </div>
+          <AnimatedModeToggle />
+        </div>
+
+        {/* Color Theme */}
+        <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+          <span className="text-sm font-medium text-slate-200">
+            Color Theme
+          </span>
+          <div className="flex flex-wrap gap-2">
+            {COLOR_THEMES.map((theme) => {
+              const active = settings.colorTheme === theme.id;
+              return (
+                <button
+                  key={theme.id}
+                  type="button"
+                  onClick={() => void updateSettings({ colorTheme: theme.id })}
+                  className={`inline-flex items-center gap-2 rounded-xl border px-3 py-1.5 text-xs font-medium transition ${
+                    active
+                      ? 'border-cyan-400 bg-cyan-500/15 text-white'
+                      : 'border-slate-800 bg-[#0b1326] text-slate-300'
+                  }`}
+                >
+                  <span
+                    className="h-3 w-3 rounded-full"
+                    style={{ backgroundColor: theme.swatch }}
+                  />
+                  {theme.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
         {/* Language */}
         <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
           <label

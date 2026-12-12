@@ -131,8 +131,18 @@ export interface HistoryEntry {
 
 export type SupportedLanguage = 'en' | 'hi' | 'as' | 'bn' | 'es' | 'fr' | 'ar';
 
+export type ColorMode = 'dark' | 'light';
+
+export type ColorTheme =
+  | 'midnight-cyan'
+  | 'aurora-emerald'
+  | 'sunset-amber'
+  | 'royal-indigo';
+
 export interface UserSettings {
   language: SupportedLanguage;
+  colorMode: ColorMode;
+  colorTheme: ColorTheme;
   defaultVolume: number;
   autoRotateGlobe: boolean;
   globeQuality: 'auto' | 'high' | 'low';

@@ -23,6 +23,10 @@ import { useSettingsStore } from '@/stores/settingsStore';
 import type { SupportedLanguage } from '@/types/radio';
 import { cn } from '@/utils/cn';
 import { PersistentPlayer } from '@/components/player/PersistentPlayer';
+import {
+  AnimatedModeToggle,
+  ThemePalettePicker,
+} from '@/components/ui/ThemeSwitcher';
 
 export function AppShell({ children }: { children: ReactNode }) {
   const { t, i18n } = useTranslation();
@@ -64,9 +68,9 @@ export function AppShell({ children }: { children: ReactNode }) {
   ];
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#060b19] text-slate-100 md:flex-row">
+    <div className="tiya-app-bg flex min-h-screen flex-col md:flex-row">
       {/* Desktop Sidebar */}
-      <aside className="hidden w-64 shrink-0 flex-col justify-between border-e border-slate-800/80 bg-[#080f21] p-4 md:flex">
+      <aside className="tiya-sidebar-bg hidden w-64 shrink-0 flex-col justify-between border-e p-4 md:flex">
         <div>
           <Link to="/" className="flex items-center gap-3 px-1.5 py-1.5">
             <img
@@ -87,7 +91,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <button
             type="button"
             onClick={() => void handleSurpriseMe()}
-            className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-cyan-500 to-violet-500 px-4 py-2.5 text-sm font-semibold text-slate-950 shadow-lg shadow-cyan-500/15 transition hover:opacity-95"
+            className="tiya-accent-gradient mt-5 flex w-full items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-slate-950 shadow-lg transition hover:opacity-95"
           >
             <Compass className="h-4 w-4" />
             {t('actions.surpriseMe')}
@@ -118,27 +122,34 @@ export function AppShell({ children }: { children: ReactNode }) {
           </nav>
         </div>
 
-        <div className="border-t border-slate-800/80 pt-4">
-          <label
-            htmlFor="desktop-lang-select"
-            className="mb-1.5 block px-1 text-[11px] font-medium text-slate-400"
-          >
-            {t('pages.settings.language')}
-          </label>
-          <select
-            id="desktop-lang-select"
-            value={i18n.language?.slice(0, 2) || 'en'}
-            onChange={(e) =>
-              void handleLanguageChange(e.target.value as SupportedLanguage)
-            }
-            className="w-full rounded-xl border border-slate-800 bg-[#0b1326] px-3 py-2 text-xs text-slate-200 focus:border-cyan-500 focus:outline-none"
-          >
-            {SUPPORTED_LANGUAGES.map((lang) => (
-              <option key={lang.code} value={lang.code}>
-                {lang.nativeLabel} ({lang.label})
-              </option>
-            ))}
-          </select>
+        <div className="space-y-4 border-t border-slate-800/80 pt-4">
+          <div className="flex items-center justify-between gap-2 px-1">
+            <ThemePalettePicker />
+            <AnimatedModeToggle compact />
+          </div>
+
+          <div>
+            <label
+              htmlFor="desktop-lang-select"
+              className="mb-1.5 block px-1 text-[11px] font-medium text-slate-400"
+            >
+              {t('pages.settings.language')}
+            </label>
+            <select
+              id="desktop-lang-select"
+              value={i18n.language?.slice(0, 2) || 'en'}
+              onChange={(e) =>
+                void handleLanguageChange(e.target.value as SupportedLanguage)
+              }
+              className="w-full rounded-xl border border-slate-800 bg-[#0b1326] px-3 py-2 text-xs text-slate-200 focus:border-cyan-500 focus:outline-none"
+            >
+              {SUPPORTED_LANGUAGES.map((lang) => (
+                <option key={lang.code} value={lang.code}>
+                  {lang.nativeLabel} ({lang.label})
+                </option>
+              ))}
+            </select>
+          </div>
         </div>
       </aside>
 
@@ -156,6 +167,8 @@ export function AppShell({ children }: { children: ReactNode }) {
         </Link>
 
         <div className="flex items-center gap-2">
+          <AnimatedModeToggle compact />
+
           <button
             type="button"
             onClick={() => void handleSurpriseMe()}
