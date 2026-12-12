@@ -1,0 +1,103 @@
+{
+  "brand": {
+    "name": "Tiya Radio",
+    "tagline": "Le monde joue. Écoutez."
+  },
+  "nav": {
+    "globe": "Globe",
+    "explore": "Explorer",
+    "countries": "Pays",
+    "genres": "Genres",
+    "favorites": "Favoris",
+    "recentlyPlayed": "Écoutés récemment",
+    "settings": "Paramètres"
+  },
+  "actions": {
+    "play": "Lire",
+    "pause": "Pause",
+    "resume": "Reprendre",
+    "stop": "Arrêter",
+    "retry": "Réessayer",
+    "surpriseMe": "Surprenez-moi",
+    "resetView": "Réinitialiser le globe",
+    "clearFilters": "Effacer les filtres",
+    "export": "Exporter JSON",
+    "import": "Importer JSON",
+    "clearHistory": "Effacer l'historique",
+    "resetApp": "Réinitialiser les données",
+    "addToFavorites": "Ajouter aux favoris",
+    "removeFromFavorites": "Retirer des favoris",
+    "viewDetails": "Détails de la station",
+    "checkHealth": "Vérifier le flux"
+  },
+  "search": {
+    "placeholder": "Rechercher stations, villes, pays ou genres...",
+    "noResults": "Aucune station trouvée.",
+    "resultsCount": "{{count}} stations trouvées"
+  },
+  "globe": {
+    "nearbyTitle": "Stations à proximité",
+    "clickPrompt": "Faites pivoter le globe et cliquez sur un marqueur pour écouter.",
+    "webglFallbackTitle": "Globe 3D indisponible",
+    "webglFallbackDesc": "WebGL n'est pas pris en charge sur cet appareil. Utilisez Recherche, Pays et Genres.",
+    "loading": "Chargement des émetteurs mondiaux..."
+  },
+  "player": {
+    "live": "EN DIRECT",
+    "loading": "Connexion...",
+    "buffering": "Mise en mémoire tampon...",
+    "paused": "En pause",
+    "idle": "Sélectionnez une station pour écouter",
+    "mute": "Muet",
+    "unmute": "Activer le son",
+    "expand": "Agrandir le lecteur",
+    "collapse": "Réduire le lecteur",
+    "insecureStream": "Cette station utilise un flux non sécurisé que votre navigateur ne peut pas lire sur ce site sécurisé."
+  },
+  "health": {
+    "online": "En ligne",
+    "offline": "Hors ligne",
+    "unverified": "Non vérifié",
+    "unsupported-format": "Format non pris en charge",
+    "connection-error": "Erreur de connexion",
+    "disclaimer": "La disponibilité des flux en direct peut changer à tout moment."
+  },
+  "pages": {
+    "home": {
+      "featured": "Populaires dans le monde",
+      "popularCountries": "Pays populaires"
+    },
+    "countries": {
+      "title": "Pays",
+      "subtitle": "Parcourir les radios en direct par pays",
+      "searchPlaceholder": "Filtrer les pays...",
+      "stations": "{{count}} stations"
+    },
+    "genres": {
+      "title": "Genres et tags",
+      "subtitle": "Découvrir les stations par musique, actualités et culture"
+    },
+    "favorites": {
+      "title": "Favoris",
+      "empty": "Aucune station favorite pour le moment.",
+      "searchPlaceholder": "Rechercher dans les favoris..."
+    },
+    "history": {
+      "title": "Écoutés récemment",
+      "empty": "Votre historique d'écoute est vide."
+    },
+    "settings": {
+      "title": "Paramètres",
+      "language": "Langue de l'interface",
+      "defaultVolume": "Volume par défaut",
+      "autoRotate": "Rotation automatique du globe 3D",
+      "globeQuality": "Qualité du globe",
+      "reducedMotion": "Réduire les animations",
+      "dataManagement": "Données locales et confidentialité",
+      "privacyNote": "Vos favoris et votre historique restent enregistrés localement dans votre navigateur."
+    }
+  },
+  "offline": {
+    "banner": "Vous êtes hors ligne. L'écoute en direct nécessite une connexion Internet."
+  }
+}

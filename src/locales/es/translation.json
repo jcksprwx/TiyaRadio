@@ -1,0 +1,103 @@
+{
+  "brand": {
+    "name": "Tiya Radio",
+    "tagline": "El mundo está sonando. Sintoniza."
+  },
+  "nav": {
+    "globe": "Globo",
+    "explore": "Explorar",
+    "countries": "Países",
+    "genres": "Géneros",
+    "favorites": "Favoritos",
+    "recentlyPlayed": "Recientes",
+    "settings": "Ajustes"
+  },
+  "actions": {
+    "play": "Reproducir",
+    "pause": "Pausar",
+    "resume": "Reanudar",
+    "stop": "Detener",
+    "retry": "Reintentar",
+    "surpriseMe": "Sorpréndeme",
+    "resetView": "Reiniciar globo",
+    "clearFilters": "Limpiar filtros",
+    "export": "Exportar JSON",
+    "import": "Importar JSON",
+    "clearHistory": "Borrar historial",
+    "resetApp": "Restablecer datos",
+    "addToFavorites": "Añadir a favoritos",
+    "removeFromFavorites": "Quitar de favoritos",
+    "viewDetails": "Detalles de la emisora",
+    "checkHealth": "Verificar transmisión"
+  },
+  "search": {
+    "placeholder": "Buscar emisoras, ciudades, países o géneros...",
+    "noResults": "No se encontraron emisoras para tu búsqueda.",
+    "resultsCount": "{{count}} emisoras encontradas"
+  },
+  "globe": {
+    "nearbyTitle": "Emisoras cercanas",
+    "clickPrompt": "Gira el globo y haz clic en cualquier marcador para sintonizar.",
+    "webglFallbackTitle": "Globo 3D no disponible",
+    "webglFallbackDesc": "Tu dispositivo no admite WebGL. Puedes descubrir emisoras mediante Búsqueda, Países y Géneros.",
+    "loading": "Cargando transmisores globales..."
+  },
+  "player": {
+    "live": "EN VIVO",
+    "loading": "Conectando...",
+    "buffering": "Cargando búfer...",
+    "paused": "Pausado",
+    "idle": "Selecciona una emisora para escuchar",
+    "mute": "Silenciar",
+    "unmute": "Activar sonido",
+    "expand": "Expandir reproductor",
+    "collapse": "Contraer reproductor",
+    "insecureStream": "Esta emisora usa una transmisión insegura que tu navegador no puede reproducir en este sitio seguro."
+  },
+  "health": {
+    "online": "En línea",
+    "offline": "Desconectada",
+    "unverified": "Sin verificar",
+    "unsupported-format": "Formato no compatible",
+    "connection-error": "Error de conexión",
+    "disclaimer": "La disponibilidad de las transmisiones en vivo puede cambiar en cualquier momento."
+  },
+  "pages": {
+    "home": {
+      "featured": "Populares en el mundo",
+      "popularCountries": "Países populares"
+    },
+    "countries": {
+      "title": "Países",
+      "subtitle": "Explora emisoras de radio en vivo por país",
+      "searchPlaceholder": "Filtrar países...",
+      "stations": "{{count}} emisoras"
+    },
+    "genres": {
+      "title": "Géneros y etiquetas",
+      "subtitle": "Descubre emisoras por música, noticias, charla y cultura"
+    },
+    "favorites": {
+      "title": "Favoritos",
+      "empty": "Aún no tienes emisoras favoritas.",
+      "searchPlaceholder": "Buscar en favoritos..."
+    },
+    "history": {
+      "title": "Escuchadas recientemente",
+      "empty": "Tu historial de reproducción está vacío."
+    },
+    "settings": {
+      "title": "Ajustes",
+      "language": "Idioma de la interfaz",
+      "defaultVolume": "Volumen predeterminado",
+      "autoRotate": "Rotación automática del globo 3D",
+      "globeQuality": "Calidad del globo",
+      "reducedMotion": "Reducir movimiento",
+      "dataManagement": "Datos locales y privacidad",
+      "privacyNote": "Tus favoritos e historial se guardan localmente en tu navegador."
+    }
+  },
+  "offline": {
+    "banner": "Estás sin conexión. La radio en vivo requiere conexión a Internet."
+  }
+}

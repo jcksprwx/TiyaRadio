@@ -1,0 +1,9 @@
+name = "tiya-radio"
+pages_build_output_dir = "dist"
+compatibility_date = "2025-01-01"
+compatibility_flags = ["nodejs_compat"]
+
+[vars]
+APP_NAME = "Tiya Radio"
+RADIO_BROWSER_USER_AGENT = "TiyaRadio/1.0 (+https://tiya-radio.pages.dev)"
+ENABLE_RADIO_GARDEN = "true"

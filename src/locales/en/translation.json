@@ -1,0 +1,103 @@
+{
+  "brand": {
+    "name": "Tiya Radio",
+    "tagline": "The World Is Playing. Tune In."
+  },
+  "nav": {
+    "globe": "Globe",
+    "explore": "Explore",
+    "countries": "Countries",
+    "genres": "Genres",
+    "favorites": "Favourites",
+    "recentlyPlayed": "Recently Played",
+    "settings": "Settings"
+  },
+  "actions": {
+    "play": "Play",
+    "pause": "Pause",
+    "resume": "Resume",
+    "stop": "Stop",
+    "retry": "Retry",
+    "surpriseMe": "Surprise Me",
+    "resetView": "Reset Globe",
+    "clearFilters": "Clear Filters",
+    "export": "Export JSON",
+    "import": "Import JSON",
+    "clearHistory": "Clear History",
+    "resetApp": "Reset App Data",
+    "addToFavorites": "Add to favourites",
+    "removeFromFavorites": "Remove from favourites",
+    "viewDetails": "Station Details",
+    "checkHealth": "Verify Stream"
+  },
+  "search": {
+    "placeholder": "Search stations, cities, countries, or genres...",
+    "noResults": "No radio stations matched your search.",
+    "resultsCount": "{{count}} stations found"
+  },
+  "globe": {
+    "nearbyTitle": "Stations Around Location",
+    "clickPrompt": "Spin the globe and click any glowing marker or country to tune in.",
+    "webglFallbackTitle": "Interactive 3D Globe Unavailable",
+    "webglFallbackDesc": "Your device or browser does not support WebGL. You can still discover every station using Search, Countries, and Genres.",
+    "loading": "Loading global transmitters..."
+  },
+  "player": {
+    "live": "LIVE",
+    "loading": "Connecting...",
+    "buffering": "Buffering...",
+    "paused": "Paused",
+    "idle": "Select a station to tune in",
+    "mute": "Mute",
+    "unmute": "Unmute",
+    "expand": "Expand player",
+    "collapse": "Collapse player",
+    "insecureStream": "This station uses an insecure stream that your browser cannot play on this secure website."
+  },
+  "health": {
+    "online": "Online",
+    "offline": "Offline",
+    "unverified": "Unverified",
+    "unsupported-format": "Unsupported Format",
+    "connection-error": "Connection Error",
+    "disclaimer": "Live stream availability can change at any time. CORS restrictions may prevent browser-side checks on some servers."
+  },
+  "pages": {
+    "home": {
+      "featured": "Popular Worldwide",
+      "popularCountries": "Popular Countries"
+    },
+    "countries": {
+      "title": "Countries",
+      "subtitle": "Browse live radio directories by country",
+      "searchPlaceholder": "Filter countries...",
+      "stations": "{{count}} stations"
+    },
+    "genres": {
+      "title": "Genres & Tags",
+      "subtitle": "Explore radio stations by music style, news, talk, and culture"
+    },
+    "favorites": {
+      "title": "Favourites",
+      "empty": "No favourite stations yet. Click the heart icon on any station to save it here.",
+      "searchPlaceholder": "Search your favourites..."
+    },
+    "history": {
+      "title": "Recently Played",
+      "empty": "Your listening history is empty. Start playing a station to see it here."
+    },
+    "settings": {
+      "title": "Settings",
+      "language": "Interface Language",
+      "defaultVolume": "Default Volume",
+      "autoRotate": "Auto-rotate 3D Globe",
+      "globeQuality": "Globe Rendering Quality",
+      "reducedMotion": "Reduce Motion",
+      "dataManagement": "Local Data & Privacy",
+      "privacyNote": "Your favourites, listening history, and preferences stay locally in your browser's IndexedDB. No account is required."
+    }
+  },
+  "offline": {
+    "banner": "You are offline. Cached favourites and station metadata are available, but live radio streaming requires an internet connection."
+  }
+}

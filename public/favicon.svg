@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="tiyaGrad" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#22d3ee" />
+      <stop offset="100%" stop-color="#8b5cf6" />
+    </linearGradient>
+    <radialGradient id="tiyaBg" cx="32" cy="32" r="30" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0f172a" />
+      <stop offset="100%" stop-color="#060b19" />
+    </radialGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="url(#tiyaBg)" />
+  <circle cx="32" cy="34" r="18" stroke="url(#tiyaGrad)" stroke-width="2.5" />
+  <ellipse cx="32" cy="34" rx="9" ry="18" stroke="#22d3ee" stroke-opacity="0.55" stroke-width="1.75" />
+  <path d="M15 34H49" stroke="#22d3ee" stroke-opacity="0.55" stroke-width="1.75" />
+  <path d="M18 25.5H46" stroke="#22d3ee" stroke-opacity="0.35" stroke-width="1.5" />
+  <path d="M18 42.5H46" stroke="#22d3ee" stroke-opacity="0.35" stroke-width="1.5" />
+  <path d="M22 13C27.5 8.5 36.5 8.5 42 13" stroke="#22d3ee" stroke-width="2.5" stroke-linecap="round" />
+  <path d="M26 17C29.5 14.2 34.5 14.2 38 17" stroke="#a78bfa" stroke-width="2.2" stroke-linecap="round" />
+  <circle cx="32" cy="34" r="3.2" fill="#22d3ee" />
+</svg>
