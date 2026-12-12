@@ -5,13 +5,13 @@ import type {
   RadioStation,
   StationSearchParams,
 } from '@/types/radio';
-import { isValidCoordinate } from '@/utils/geo';
+import { isValidCoordinate } from '../../utils/geo';
 import {
   normalizeTagList,
   sanitizeArtworkUrl,
   sanitizeExternalUrl,
   sanitizeText,
-} from '@/utils/sanitize';
+} from '../../utils/sanitize';
 import type { IRadioProvider, ProviderSearchResult } from './types';
 
 export interface RawRadioBrowserStation {

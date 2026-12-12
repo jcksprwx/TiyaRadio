@@ -9,7 +9,7 @@ import {
   sanitizeArtworkUrl,
   sanitizeExternalUrl,
   sanitizeText,
-} from '@/utils/sanitize';
+} from '../../utils/sanitize';
 import type { IRadioProvider, ProviderSearchResult } from './types';
 
 const AKASHVANI_PAGE_URL = 'https://akashvani.gov.in/radio/live.php';

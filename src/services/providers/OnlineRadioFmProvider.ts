@@ -9,7 +9,7 @@ import {
   sanitizeArtworkUrl,
   sanitizeExternalUrl,
   sanitizeText,
-} from '@/utils/sanitize';
+} from '../../utils/sanitize';
 import type { IRadioProvider, ProviderSearchResult } from './types';
 
 const BASE_URL = 'https://onlineradiofm.in';
