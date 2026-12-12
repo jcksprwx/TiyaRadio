@@ -1,5 +1,6 @@
 import { lazy, Suspense } from 'react';
 import { Route, Routes } from 'react-router-dom';
+import { PageLoader } from '@/components/ui/PageLoader';
 
 const HomePage = lazy(() =>
   import('@/features/discovery/HomePage').then((m) => ({ default: m.HomePage })),
@@ -49,14 +50,6 @@ const SettingsPage = lazy(() =>
     default: m.SettingsPage,
   })),
 );
-
-function PageLoader() {
-  return (
-    <div className="flex h-64 items-center justify-center text-sm text-slate-400">
-      Loading...
-    </div>
-  );
-}
 
 export function AppRouter() {
   return (
