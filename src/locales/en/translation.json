@@ -11,7 +11,8 @@
     "genres": "Genres",
     "favorites": "Favourites",
     "recentlyPlayed": "Recently Played",
-    "settings": "Settings"
+    "settings": "Settings",
+    "about": "About"
   },
   "actions": {
     "play": "Play",

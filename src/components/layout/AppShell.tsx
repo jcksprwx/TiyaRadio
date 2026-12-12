@@ -4,6 +4,7 @@ import {
   Heart,
   History,
   Home,
+  Info,
   Music2,
   Search,
   Settings,
@@ -65,6 +66,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     { to: '/favorites', label: t('nav.favorites'), icon: Heart },
     { to: '/recently-played', label: t('nav.recentlyPlayed'), icon: History },
     { to: '/settings', label: t('nav.settings'), icon: Settings },
+    { to: '/about', label: t('nav.about', 'About'), icon: Info },
   ];
 
   return (
@@ -150,6 +152,13 @@ export function AppShell({ children }: { children: ReactNode }) {
               ))}
             </select>
           </div>
+
+          <Link
+            to="/about"
+            className="block px-1 text-[11px] text-slate-400 transition hover:text-cyan-300"
+          >
+            Designed by <span className="font-semibold text-slate-200">Rituraj</span>
+          </Link>
         </div>
       </aside>
 

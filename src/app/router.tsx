@@ -50,6 +50,11 @@ const SettingsPage = lazy(() =>
     default: m.SettingsPage,
   })),
 );
+const AboutPage = lazy(() =>
+  import('@/features/discovery/AboutPage').then((m) => ({
+    default: m.AboutPage,
+  })),
+);
 
 export function AppRouter() {
   return (
@@ -65,6 +70,7 @@ export function AppRouter() {
         <Route path="/recently-played" element={<RecentlyPlayedPage />} />
         <Route path="/station/:id" element={<StationDetailPage />} />
         <Route path="/settings" element={<SettingsPage />} />
+        <Route path="/about" element={<AboutPage />} />
         <Route path="*" element={<HomePage />} />
       </Routes>
     </Suspense>
