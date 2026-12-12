@@ -3,8 +3,8 @@ import { Search } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
+import { CountryFlag } from '@/components/ui/CountryFlag';
 import { radioService } from '@/services/radio/radioService';
-import { countryCodeToFlag } from '@/utils/geo';
 
 export function CountriesPage() {
   const { t } = useTranslation();
@@ -76,9 +76,7 @@ export function CountriesPage() {
               className="glass-card flex items-center justify-between rounded-2xl p-4 transition hover:border-cyan-500/40 hover:bg-[#132040]"
             >
               <div className="flex min-w-0 items-center gap-3">
-                <span className="text-2xl" aria-hidden="true">
-                  {countryCodeToFlag(country.code)}
-                </span>
+                <CountryFlag code={country.code} name={country.name} size="md" />
                 <div className="min-w-0">
                   <div className="truncate text-sm font-semibold text-white">
                     {country.name}

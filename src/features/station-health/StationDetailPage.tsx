@@ -14,6 +14,7 @@ import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { HealthBadge } from '@/components/station/HealthBadge';
 import { StationAvatar } from '@/components/station/StationAvatar';
+import { CountryFlag } from '@/components/ui/CountryFlag';
 import { checkStationHealth } from '@/features/station-health/healthService';
 import { storageService } from '@/services/cache/indexedDb';
 import { radioService } from '@/services/radio/radioService';
@@ -21,7 +22,6 @@ import { useFavoritesStore } from '@/stores/favoritesStore';
 import { usePlayerStore } from '@/stores/playerStore';
 import type { StationHealthRecord } from '@/types/radio';
 import { cn } from '@/utils/cn';
-import { countryCodeToFlag } from '@/utils/geo';
 
 export function StationDetailPage() {
   const { id = '' } = useParams();
@@ -135,9 +135,11 @@ export function StationDetailPage() {
             </h1>
 
             <p className="mt-1 flex items-center gap-2 text-sm text-slate-300">
-              <span aria-hidden="true">
-                {countryCodeToFlag(station.countryCode)}
-              </span>
+              <CountryFlag
+                code={station.countryCode}
+                name={station.country}
+                size="sm"
+              />
               <span>
                 {[station.city || station.region, station.country]
                   .filter(Boolean)

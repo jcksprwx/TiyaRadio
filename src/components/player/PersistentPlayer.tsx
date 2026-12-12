@@ -16,11 +16,11 @@ import {
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { StationAvatar } from '@/components/station/StationAvatar';
+import { CountryFlag } from '@/components/ui/CountryFlag';
 import { useFavoritesStore } from '@/stores/favoritesStore';
 import { usePlayerStore } from '@/stores/playerStore';
 import { radioService } from '@/services/radio/radioService';
 import { cn } from '@/utils/cn';
-import { countryCodeToFlag } from '@/utils/geo';
 import { AudioVisualizer } from './AudioVisualizer';
 
 export function PersistentPlayer() {
@@ -118,8 +118,13 @@ export function PersistentPlayer() {
               <h2 className="font-display mt-6 text-2xl font-bold text-white">
                 {station.name}
               </h2>
-              <p className="mt-1.5 text-sm text-slate-400">
-                {countryCodeToFlag(station.countryCode)} {locationText}
+              <p className="mt-1.5 flex items-center justify-center gap-1.5 text-sm text-slate-400">
+                <CountryFlag
+                  code={station.countryCode}
+                  name={station.country}
+                  size="sm"
+                />
+                <span>{locationText}</span>
               </p>
 
               <div className="mt-5">
@@ -281,8 +286,13 @@ export function PersistentPlayer() {
                     </span>
                   )}
                 </div>
-                <p className="truncate text-xs text-slate-400">
-                  {countryCodeToFlag(station.countryCode)} {locationText}
+                <p className="flex items-center gap-1.5 truncate text-xs text-slate-400">
+                  <CountryFlag
+                    code={station.countryCode}
+                    name={station.country}
+                    size="xs"
+                  />
+                  <span className="truncate">{locationText}</span>
                 </p>
               </div>
             </div>

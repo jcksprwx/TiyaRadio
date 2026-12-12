@@ -2,10 +2,10 @@ import { Heart, Loader2, Pause, Play } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import type { RadioStation, StationHealthStatus } from '@/types/radio';
+import { CountryFlag } from '@/components/ui/CountryFlag';
 import { useFavoritesStore } from '@/stores/favoritesStore';
 import { usePlayerStore } from '@/stores/playerStore';
 import { cn } from '@/utils/cn';
-import { countryCodeToFlag } from '@/utils/geo';
 import { HealthBadge } from './HealthBadge';
 import { StationAvatar } from './StationAvatar';
 
@@ -102,9 +102,11 @@ export function StationCard({
             {station.name}
           </Link>
           <div className="mt-0.5 flex items-center gap-1.5 truncate text-xs text-slate-400">
-            <span aria-hidden="true">
-              {countryCodeToFlag(station.countryCode)}
-            </span>
+            <CountryFlag
+              code={station.countryCode}
+              name={station.country}
+              size="xs"
+            />
             <span className="truncate">{locationText}</span>
           </div>
 

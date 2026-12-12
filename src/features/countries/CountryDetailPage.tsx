@@ -4,8 +4,8 @@ import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useParams } from 'react-router-dom';
 import { StationCard } from '@/components/station/StationCard';
+import { CountryFlag } from '@/components/ui/CountryFlag';
 import { radioService } from '@/services/radio/radioService';
-import { countryCodeToFlag } from '@/utils/geo';
 
 export function CountryDetailPage() {
   const { countryCode = '' } = useParams();
@@ -56,9 +56,7 @@ export function CountryDetailPage() {
           <ArrowLeft className="h-4 w-4" />
         </Link>
         <div className="flex items-center gap-3">
-          <span className="text-3xl" aria-hidden="true">
-            {countryCodeToFlag(upperCode)}
-          </span>
+          <CountryFlag code={upperCode} name={countryName} size="lg" />
           <div>
             <h1 className="font-display text-2xl font-bold text-white">
               {countryName}

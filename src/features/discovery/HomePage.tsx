@@ -11,10 +11,10 @@ import { useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router-dom';
 import { StationCard } from '@/components/station/StationCard';
+import { CountryFlag } from '@/components/ui/CountryFlag';
 import { radioService } from '@/services/radio/radioService';
 import { useDiscoveryStore } from '@/stores/discoveryStore';
 import { usePlayerStore } from '@/stores/playerStore';
-import { countryCodeToFlag } from '@/utils/geo';
 
 const QUICK_GENRES = [
   { slug: 'pop', label: 'Pop' },
@@ -234,9 +234,7 @@ export function HomePage() {
               to={`/country/${encodeURIComponent(c.code)}`}
               className="glass-card flex items-center gap-2.5 rounded-2xl p-3.5 transition hover:border-cyan-500/40 hover:bg-[#132040]"
             >
-              <span className="text-xl" aria-hidden="true">
-                {countryCodeToFlag(c.code)}
-              </span>
+              <CountryFlag code={c.code} name={c.name} size="md" />
               <div className="min-w-0">
                 <div className="truncate text-xs font-semibold text-white">
                   {c.name}
