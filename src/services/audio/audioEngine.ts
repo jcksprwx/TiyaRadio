@@ -45,6 +45,9 @@ export class AudioEngine {
   private audio: HTMLAudioElement | null = null;
   private hls: Hls | null = null;
   private loadTimeoutId: ReturnType<typeof setTimeout> | null = null;
+  private reconnectTimerId: ReturnType<typeof setTimeout> | null = null;
+  private reconnectAttempts = 0;
+  private userPaused = false;
   private listeners = new Set<StateListener>();
   private state: AudioEngineState = {
     station: null,
@@ -58,17 +61,46 @@ export class AudioEngine {
   private getAudioElement(): HTMLAudioElement {
     if (!this.audio) {
       this.audio = new Audio();
-      this.audio.preload = 'none';
+      this.audio.preload = 'auto';
+      this.audio.setAttribute('playsinline', '');
+      this.audio.setAttribute('webkit-playsinline', '');
+      this.audio.style.display = 'none';
       this.audio.volume = this.state.volume;
       this.audio.muted = this.state.muted;
+      if (typeof document !== 'undefined' && document.body) {
+        document.body.appendChild(this.audio);
+      }
       this.attachAudioListeners(this.audio);
+      this.attachVisibilityListener();
     }
     return this.audio;
+  }
+
+  private attachVisibilityListener(): void {
+    if (typeof document === 'undefined') return;
+    document.addEventListener('visibilitychange', () => {
+      if (
+        !this.userPaused &&
+        this.state.station &&
+        this.audio &&
+        this.audio.paused &&
+        this.state.status !== 'idle' &&
+        this.state.status !== 'error'
+      ) {
+        void this.audio.play().catch(() => {
+          if (this.state.station && !this.userPaused) {
+            void this.play(this.state.station);
+          }
+        });
+      }
+    });
   }
 
   private attachAudioListeners(el: HTMLAudioElement): void {
     el.addEventListener('playing', () => {
       this.clearLoadTimeout();
+      this.clearReconnectTimer();
+      this.reconnectAttempts = 0;
       this.updateState({
         status: 'playing',
         errorCategory: null,
@@ -100,6 +132,10 @@ export class AudioEngine {
 
     el.addEventListener('ended', () => {
       this.clearLoadTimeout();
+      if (!this.userPaused && this.state.station && this.reconnectAttempts < 3) {
+        this.scheduleReconnect();
+        return;
+      }
       this.updateState({ status: 'paused' });
       this.updateMediaSessionState('paused');
     });
@@ -110,8 +146,37 @@ export class AudioEngine {
         return;
       }
       this.clearLoadTimeout();
+      if (
+        !this.userPaused &&
+        this.state.station &&
+        el.error?.code === MediaError.MEDIA_ERR_NETWORK &&
+        this.reconnectAttempts < 3
+      ) {
+        this.scheduleReconnect();
+        return;
+      }
       this.handlePlaybackFailure(el.error);
     });
+  }
+
+  private clearReconnectTimer(): void {
+    if (this.reconnectTimerId !== null) {
+      clearTimeout(this.reconnectTimerId);
+      this.reconnectTimerId = null;
+    }
+  }
+
+  private scheduleReconnect(): void {
+    const station = this.state.station;
+    if (!station || this.userPaused) return;
+    this.reconnectAttempts += 1;
+    this.updateState({ status: 'buffering' });
+    this.clearReconnectTimer();
+    this.reconnectTimerId = setTimeout(() => {
+      if (!this.userPaused && this.state.station?.id === station.id) {
+        void this.play(station, true);
+      }
+    }, 1500 * this.reconnectAttempts);
   }
 
   private handlePlaybackFailure(mediaError: MediaError | null): void {
@@ -235,7 +300,12 @@ export class AudioEngine {
     return this.state;
   }
 
-  public async play(station: RadioStation): Promise<void> {
+  public async play(station: RadioStation, isReconnect = false): Promise<void> {
+    this.userPaused = false;
+    if (!isReconnect) {
+      this.reconnectAttempts = 0;
+    }
+    this.clearReconnectTimer();
     const streamUrl = station.streamUrlResolved || station.streamUrl;
     if (!streamUrl) {
       this.updateState({
@@ -296,7 +366,11 @@ export class AudioEngine {
     if (isHlsStream && Hls.isSupported() && !el.canPlayType('application/vnd.apple.mpegurl')) {
       const hls = new Hls({
         enableWorker: true,
-        lowLatencyMode: true,
+        lowLatencyMode: false,
+        liveDurationInfinity: true,
+        fragLoadingMaxRetry: 6,
+        manifestLoadingMaxRetry: 4,
+        levelLoadingMaxRetry: 4,
       });
       this.hls = hls;
       hls.loadSource(streamUrl);
@@ -314,6 +388,15 @@ export class AudioEngine {
       });
       hls.on(Hls.Events.ERROR, (_evt, data) => {
         if (data.fatal) {
+          if (data.type === Hls.ErrorTypes.NETWORK_ERROR && !this.userPaused && this.reconnectAttempts < 3) {
+            this.reconnectAttempts += 1;
+            hls.startLoad();
+            return;
+          }
+          if (data.type === Hls.ErrorTypes.MEDIA_ERROR) {
+            hls.recoverMediaError();
+            return;
+          }
           this.clearLoadTimeout();
           this.destroyHls();
           this.updateState({
@@ -345,12 +428,15 @@ export class AudioEngine {
   }
 
   public pause(): void {
+    this.userPaused = true;
+    this.clearReconnectTimer();
     if (this.audio && !this.audio.paused) {
       this.audio.pause();
     }
   }
 
   public async resume(): Promise<void> {
+    this.userPaused = false;
     if (!this.state.station) return;
     if (this.state.status === 'error') {
       await this.play(this.state.station);
@@ -386,6 +472,8 @@ export class AudioEngine {
   }
 
   public stop(): void {
+    this.userPaused = true;
+    this.clearReconnectTimer();
     this.stopMediaOnly();
     this.updateState({
       station: null,
